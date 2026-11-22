@@ -25,8 +25,6 @@ def check_password(password):
         problems.append("at least 8 characters")
     if not any(c.isdigit() for c in password): # any() is true if atleast one character is a digit
        problems.append("a number")
-    if not any(c.isupper() for c in password):
-        problems.append("a capital letter")
     return problems
     
 def load_users(path=USERS_FILE):
