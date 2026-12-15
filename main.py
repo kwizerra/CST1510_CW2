@@ -12,6 +12,8 @@ init_session()
 conn = connect_database()
 create_user_table(conn)
 
+
+
 st.title("CST1510 Data App")
 
 if st.session_state["logged_in"]:

@@ -4,8 +4,8 @@ from app_model.ai import ask_ai, build_data_summary
 from app_model.db import connect_database
 from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
 from app_model.schema import create_user_table
-from app_model.users import get_user, login_user, register_user
-
+from app_model.users import get_user, login_user, register_user,generate_hash
+from app_model.models import User
 
 def make_db(tmp_path):
     """A fresh, empty database in a temporary folder for each test."""
@@ -45,6 +45,16 @@ def test_password_is_not_stored_as_plain_text(tmp_path):
     register_user(conn, "anna", "longenough1")
     assert "longenough1" not in get_user(conn, "anna")[2]
 
+def test_user_check_password():
+    user = User(1, "anna", generate_hash("passcode4321"),"user")
+    assert user.check_password("passcode4321") is True
+    assert user.check_password("wrong") is False
+
+def test_user_check_admin():
+    admin = User(1, "anna", generate_hash("passcode4321"),"admin")
+    normal = User(1, "bem", generate_hash("passcode4321"),"user")
+    assert admin.is_admin() is True
+    assert normal.is_admin() is False
 
 # ---- data ----------------------------------------------------------------------
 
