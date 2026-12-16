@@ -1,17 +1,23 @@
 import streamlit as st
 # Helper functions from our own files in the app_model folder
+from pathlib import Path
 from app_model.db import connect_database                       # Opens the SQLite database
 from app_model.schema import create_user_table                  # Makes the users table if missing 
 from app_model.session import init_session, log_in, log_out     # Remembers who is logged in
 from app_model.users import get_user, login_user, register_user # check/adds users
 from app_model.models import User
-
+from app_model.records import count_records, load_csv
 st.set_page_config(page_title="CST1510 Data App", layout="wide")
 init_session()
 
 # Open the database and makes sure the user table exists
 conn = connect_database()
 create_user_table(conn)
+DATA_PATH = Path(__file__).parent / "DATA" / "raw.csv"
+try:
+    count_records(conn)
+except Exception:
+    load_csv(conn, DATA_PATH)
 
 st.title("CST1510 Data App")
 
