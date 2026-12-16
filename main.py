@@ -4,6 +4,7 @@ from app_model.db import connect_database                       # Opens the SQLi
 from app_model.schema import create_user_table                  # Makes the users table if missing 
 from app_model.session import init_session, log_in, log_out     # Remembers who is logged in
 from app_model.users import get_user, login_user, register_user # check/adds users
+from app_model.models import User
 
 st.set_page_config(page_title="CST1510 Data App", layout="wide")
 init_session()
@@ -11,8 +12,6 @@ init_session()
 # Open the database and makes sure the user table exists
 conn = connect_database()
 create_user_table(conn)
-
-
 
 st.title("CST1510 Data App")
 
@@ -33,9 +32,11 @@ else:
         if submitted:
             # login_user checks the password against the stored bcrypt hash
             ok, message = login_user(conn, username, password)
+
             if ok:
-                user = get_user(conn, username.strip())
-                log_in(user[1], user[3])          # the username and role stored in session_state
+                row = get_user(conn, username.strip())    # users's row from the database
+                user = User(*row)                         # turn the row into a User object
+                log_in(user.username, user.role)          # copy the username and role into session_state 
                 st.rerun()
             else:
                 st.error(message)
