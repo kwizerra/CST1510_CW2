@@ -1,13 +1,15 @@
 <div align="center">
 
-# Project Name
+# CST1510 Data App
 
-**One-line description of what the app does and who it is for.**
+**A Streamlit app that loads COVID-19 data into a database, lets logged-in users explore and edit it, and ask an AI assistant questionsa about it.**
 
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-ff4b4b.svg)](https://streamlit.io/)
 
-[Demo Video](https://link-to-video) 
+[Live App](https://shauntamalecst1510cw2.streamlit.app/)
+
+
 
 <img src="docs/screenshot-dashboard.png" alt="Dashboard screenshot" width="800">
 
@@ -17,15 +19,17 @@
 
 ## About
 
-Two or three sentences: the problem the app solves, who it is for, and the data set it uses (with its source).
+This app is for data analysts who want to explore COVID-19 statistics by country and continent.
+Data in the public API is hard to analyze and compare. This app solves that by fetching and cleaning the data into a tidy table ready for analysts to easily search, filter and chart it.
+Data source : https://disease.sh/v3/covid-19/countries
 
 ## Features
 
 - **Secure login** – registration and sign-in with bcrypt-hashed passwords
 - **SQLite database** – full CRUD using parameterised queries
 - **Data page** – filters, metrics and charts built with Streamlit
-- **AI chat page** – ask questions about the data using *(name the AI service)*
-- **External data** – fetched and loaded automatically from *(API / CSV / web)*
+- **AI chat page** – ask questions about the data using Groq.
+- **External data** – fetched and loaded automatically from disease.sh/v3/covid-19/countries API
 
 ## Tech Stack
 
@@ -36,15 +40,16 @@ Two or three sentences: the problem the app solves, who it is for, and the data 
 | Database | SQLite |
 | Security | bcrypt, Streamlit secrets |
 | Data | pandas, requests |
-| AI | *(e.g. OpenAI / Gemini API)* |
+| AI | Groq API ('openai' library)|
+| Testing | pytest |
 
 ## Getting Started
 
 **Prerequisites:** Python 3.11+ and Git.
 
 ```bash
-git clone https://github.com/your-username/your-repo.git
-cd your-repo
+git clone https://github.com/kwizerra/CST1510_CW2.git
+cd CST1510_CW2
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -58,36 +63,52 @@ streamlit run main.py
 API keys are stored in `.streamlit/secrets.toml`. **Never commit this file.**
 
 ```toml
-API_KEY = "your-key-here"
+AI_API_KEY = "your-key-here"
 ```
+Without a key, every page except Ask AI still works.
 
 ## Usage
 
 1. **Register** a new account and **log in**.
-2. Open the **Data** page to explore, filter and chart the data.
-3. Add, edit or delete records.
-4. Open the **Chat AI** page to ask questions about the data.
+2. Open the **Data** page to explore, filter and sort the data.
+3. Open **Dashboard** page to see charts and the death rate by continent.
+4. Open **Manage** page to add, edit or delete records.
+5. Open the **Ask AI** page to ask questions about the data.
 
 <img src="docs/screenshot-login.png" alt="Login page" width="400"> <img src="docs/screenshot-chat.png" alt="Chat AI page" width="400">
+
+## Testing
+
+```bash
+python -m pytest
+```
 
 ## Project Structure
 
 ```text
 CST1510_CW2/
-├── main.py              # Streamlit entry point (login / home)
+├── main.py              # Streamlit entry point (login / register)
 ├── pages/
-│   ├── 1_Data.py        # Data dashboard and CRUD
-│   └── 2_Chat_AI.py     # AI chat assistant
+│   ├── 1_Data.py        # Search, filter and view data
+│   ├── 2_Dashboard.py   # Metrics, charts and death rate
+│   ├── 3_Manage.py      # Add, edit and delete records
+│   └── 4_Ask_AI.py      # AI chat assistant
 ├── app_model/
 │   ├── db.py            # Database connection
-│   ├── schema.py        # Table definitions
-│   ├── users.py         # User registration and login
-│   └── records.py       # CRUD functions for records
-├── DATA/                # Raw data and SQLite file
-├── fetch_data.py        # Downloads data from the source
-├── load_data.py         # Cleans data and loads it into SQLite
+│   ├── schema.py        # Users table definition
+│   ├── users.py         # Registration, login, hashing
+│   ├── models.py        # User class
+│   ├── records.py       # CRUD functions for records
+│   ├── session.py       # Login state and page protection
+│   └── ai.py            # AI client and data summary
+├── tests/
+│   └── test_project.py  # pytest tests
+├── DATA/                # raw.csv and the SQLite file
+├── fetch_data.py        # Downloads data from the API
+├── load_data.py         # Loads the CSV into SQLite
 ├── .streamlit/
-│   └── secrets.toml     # API keys (not committed)
+│   ├── secrets.toml.example  # Template for the API key
+│   └── secrets.toml          # Real key (not committed)
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -98,25 +119,21 @@ CST1510_CW2/
 - Passwords are hashed and salted with **bcrypt**; plain-text passwords are never stored.
 - All SQL uses **parameterised queries** to prevent SQL injection.
 - API keys are kept in `.streamlit/secrets.toml`, which is listed in `.gitignore`.
-- Protected pages check `st.session_state` and redirect logged-out users to the login page.
+- Protected pages check `st.session_state` and directs logged-out users to the login page with a warning.
 
 ## Deployment (optional)
 
-To deploy on **Streamlit Community Cloud**:
+The app is deployed on **Streamlit Community Cloud**:https://shauntamalecst1510cw2.streamlit.app/
 
-1. Push the repository to GitHub.
-2. Create a new app at [share.streamlit.io](https://share.streamlit.io) and select `main.py`.
-3. Paste the contents of `secrets.toml` under *Settings → Secrets*.
-
-*If you do not deploy, delete this section and the Live App link above.*
+The API key is stored under the app's **Settings -> Secrets**.
 
 ## Author
 
-**Your Name** · Student ID · [GitHub](https://github.com/your-username)
+**Shaun Michael Tamale** · M01135912 · [GitHub](https://github.com/kwizerra)
 Built for **CST1510**, Middlesex University.
 
 ## Acknowledgements
 
-- **Data:** *name and link to the data source*
+- **Data:** [disease.sh COVID-19 API](https://disease.sh/)
 - **Libraries:** [requests](https://docs.python-requests.org/en/latest/index.html),  [Streamlit](https://docs.streamlit.io/), [bcrypt](https://pypi.org/project/bcrypt/), [pandas](https://pandas.pydata.org/)
-- **Generative AI:** *state what you used it for, or "Not used"*
+- **Generative AI:** Claude was used for explanation of code and debug help(setup errors, AI model name, empty database on streamlit deployment).
