@@ -9,6 +9,8 @@
 
 [Live App](https://shauntamalecst1510cw2.streamlit.app/)
 
+[Github repo](https://github.com/kwizerra/CST1510_CW2)
+
 
 
 <img src="docs/screenshot-dashboard.png" alt="Dashboard screenshot" width="800">
